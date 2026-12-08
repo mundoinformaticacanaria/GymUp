@@ -1100,3 +1100,4 @@
 2026-12-08T07:12:42Z | INICIO #23: revisar BF-04 y cola TECH LEAD
 2026-12-08T10:15:04Z | INICIO #23: corregir cabecera BF-04
 2026-12-08T10:18:28Z | FIN #23: corregido layout compartido Ajustes BF-04 en PR53 DRAFT commit 0c861a1; diff y HEAD verificados, comentario 7513755379 y protocolo regresión en PR; CI 48038049650 in_progress; sin UI local ni validación física, nuevo candidato requiere autorización tras CI; sin merge ni release; automation.log 2b567d7; siguiente TECH LEAD verificar CI y preparar regresión.
+2026-12-08T11:14:29Z | INICIO #23: verificar CI BF-04 y cola
