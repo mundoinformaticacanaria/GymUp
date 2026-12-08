@@ -2,14 +2,21 @@ package com.mundoinformaticacanaria.gymup.feature.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -73,15 +80,11 @@ fun SettingsScreen(
     // Otherwise system Back can cancel the screen-scoped coroutine after deletion commits.
     BackHandler(enabled = cleanupInProgress || backupInProgress) { /* Wait for the operation to finish. */ }
 
-    LazyColumn(
-        state = listState,
+    SettingsLayout(
+        listState = listState,
         // Keep the BackupSection item composed while its screen-scoped operation runs.
         userScrollEnabled = !backupInProgress,
-        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("Ajustes", style = MaterialTheme.typography.headlineMedium) }
         if (selectedSection == null) {
             item {
                 Text("Elige qué quieres configurar", style = MaterialTheme.typography.titleMedium)
@@ -294,6 +297,35 @@ fun SettingsScreen(
                     enabled = impact != null && !cleanupInProgress,
                 ) { Text("Eliminar definitivamente") }
             },
+        )
+    }
+}
+
+/**
+ * Reserve the actual app-bar height and system insets outside the scrollable
+ * viewport. All settings sections share this layout; scrolling to item zero
+ * must never place the return action behind the header (BF-04, #23).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SettingsLayout(
+    listState: LazyListState,
+    userScrollEnabled: Boolean = true,
+    content: LazyListScope.() -> Unit,
+) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Ajustes") }) },
+    ) { innerPadding ->
+        LazyColumn(
+            state = listState,
+            userScrollEnabled = userScrollEnabled,
+            modifier = Modifier.fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .padding(horizontal = 24.dp),
+            contentPadding = PaddingValues(vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
         )
     }
 }
